@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-navy-base: #0a192f;
+  --color-brand-navy-light: #112240;
+  --color-brand-navy-lighter: #233554;
+  --color-brand-electric: #64ffda;
+  --color-brand-slate: #8892b0;
+  --color-brand-slate-light: #a8b2d1;
+  --color-brand-slate-lightest: #ccd6f6;
+}
+
+@layer base {
+  body {
+    @apply bg-[var(--color-brand-navy-base)] text-[var(--color-brand-slate-lightest)] antialiased selection:bg-[var(--color-brand-electric)] selection:text-[var(--color-brand-navy-base)];
+  }
+}
