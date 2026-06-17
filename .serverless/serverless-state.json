@@ -1,0 +1,454 @@
+{
+  "service": {
+    "service": "backtome-admin-front",
+    "serviceObject": {
+      "name": "backtome-admin-front"
+    },
+    "provider": {
+      "name": "aws",
+      "runtime": "nodejs18.x",
+      "region": "us-east-1",
+      "deploymentBucket": "betheltech-sls-deployment-bucket-dev",
+      "stage": "dev",
+      "versionFunctions": true,
+      "deploymentBucketObject": {
+        "name": "betheltech-sls-deployment-bucket-dev"
+      },
+      "compiledCloudFormationTemplate": {
+        "AWSTemplateFormatVersion": "2010-09-09",
+        "Description": "The AWS CloudFormation template for this Serverless application",
+        "Resources": {
+          "WebsiteBucket": {
+            "Type": "AWS::S3::Bucket",
+            "Properties": {
+              "BucketName": "backtome-admin-front-dev",
+              "PublicAccessBlockConfiguration": {
+                "BlockPublicAcls": false,
+                "BlockPublicPolicy": false,
+                "IgnorePublicAcls": false,
+                "RestrictPublicBuckets": false
+              },
+              "WebsiteConfiguration": {
+                "IndexDocument": "index.html",
+                "ErrorDocument": "index.html"
+              }
+            }
+          },
+          "WebsiteBucketPolicy": {
+            "Type": "AWS::S3::BucketPolicy",
+            "Properties": {
+              "Bucket": {
+                "Ref": "WebsiteBucket"
+              },
+              "PolicyDocument": {
+                "Statement": [
+                  {
+                    "Sid": "PublicReadGetObject",
+                    "Effect": "Allow",
+                    "Principal": {
+                      "CanonicalUser": {
+                        "Fn::GetAtt": [
+                          "CloudFrontOriginAccessIdentity",
+                          "S3CanonicalUserId"
+                        ]
+                      }
+                    },
+                    "Action": [
+                      "s3:GetObject"
+                    ],
+                    "Resource": "arn:aws:s3:::backtome-admin-front-dev/*"
+                  }
+                ]
+              }
+            }
+          },
+          "CloudFrontOriginAccessIdentity": {
+            "Type": "AWS::CloudFront::CloudFrontOriginAccessIdentity",
+            "Properties": {
+              "CloudFrontOriginAccessIdentityConfig": {
+                "Comment": "OAI for backtome-admin-front"
+              }
+            }
+          },
+          "CloudFrontDistribution": {
+            "Type": "AWS::CloudFront::Distribution",
+            "Properties": {
+              "DistributionConfig": {
+                "Aliases": [
+                  "backtome-admin-dev.betheltech.io",
+                  "vuelveami-admin-dev.betheltech.io"
+                ],
+                "Origins": [
+                  {
+                    "DomainName": {
+                      "Fn::GetAtt": [
+                        "WebsiteBucket",
+                        "DomainName"
+                      ]
+                    },
+                    "Id": "S3Origin",
+                    "S3OriginConfig": {
+                      "OriginAccessIdentity": {
+                        "Fn::Sub": "origin-access-identity/cloudfront/${CloudFrontOriginAccessIdentity}"
+                      }
+                    }
+                  }
+                ],
+                "Enabled": true,
+                "DefaultRootObject": "index.html",
+                "CustomErrorResponses": [
+                  {
+                    "ErrorCode": 403,
+                    "ResponseCode": 200,
+                    "ResponsePagePath": "/index.html"
+                  },
+                  {
+                    "ErrorCode": 404,
+                    "ResponseCode": 200,
+                    "ResponsePagePath": "/index.html"
+                  }
+                ],
+                "DefaultCacheBehavior": {
+                  "TargetOriginId": "S3Origin",
+                  "ViewerProtocolPolicy": "redirect-to-https",
+                  "ForwardedValues": {
+                    "QueryString": false,
+                    "Cookies": {
+                      "Forward": "none"
+                    }
+                  }
+                },
+                "ViewerCertificate": {
+                  "AcmCertificateArn": {
+                    "Fn::ImportValue": "betheltech-infrastructure-dev-CertificateArn"
+                  },
+                  "SslSupportMethod": "sni-only",
+                  "MinimumProtocolVersion": "TLSv1.2_2021"
+                }
+              }
+            }
+          },
+          "DnsRecord": {
+            "Type": "AWS::Route53::RecordSet",
+            "Properties": {
+              "Comment": "DNS Record for Admin Frontend EN",
+              "AliasTarget": {
+                "DNSName": {
+                  "Fn::GetAtt": [
+                    "CloudFrontDistribution",
+                    "DomainName"
+                  ]
+                },
+                "HostedZoneId": "Z2FDTNDATAQYW2"
+              },
+              "HostedZoneId": {
+                "Fn::ImportValue": "betheltech-infrastructure-dev-HostedZoneId"
+              },
+              "Name": "backtome-admin-dev.betheltech.io",
+              "Type": "A"
+            }
+          },
+          "DnsRecordEs": {
+            "Type": "AWS::Route53::RecordSet",
+            "Properties": {
+              "Comment": "DNS Record for Admin Frontend ES",
+              "AliasTarget": {
+                "DNSName": {
+                  "Fn::GetAtt": [
+                    "CloudFrontDistribution",
+                    "DomainName"
+                  ]
+                },
+                "HostedZoneId": "Z2FDTNDATAQYW2"
+              },
+              "HostedZoneId": {
+                "Fn::ImportValue": "betheltech-infrastructure-dev-HostedZoneId"
+              },
+              "Name": "vuelveami-admin-dev.betheltech.io",
+              "Type": "A"
+            }
+          }
+        },
+        "Outputs": {
+          "ServerlessDeploymentBucketName": {
+            "Value": "betheltech-sls-deployment-bucket-dev",
+            "Export": {
+              "Name": "sls-backtome-admin-front-dev-ServerlessDeploymentBucketName"
+            }
+          },
+          "WebsiteURL": {
+            "Value": {
+              "Fn::GetAtt": [
+                "WebsiteBucket",
+                "WebsiteURL"
+              ]
+            }
+          },
+          "CloudFrontURL": {
+            "Value": {
+              "Fn::GetAtt": [
+                "CloudFrontDistribution",
+                "DomainName"
+              ]
+            }
+          },
+          "CloudFrontDistributionId": {
+            "Value": {
+              "Ref": "CloudFrontDistribution"
+            }
+          }
+        }
+      }
+    },
+    "custom": {
+      "bucketSuffix": {
+        "prod": "",
+        "other": "-dev"
+      },
+      "suffix": "-dev",
+      "bucketName": "backtome-admin-front-dev",
+      "s3Sync": [
+        {
+          "bucketName": "backtome-admin-front-dev",
+          "localDir": "dist",
+          "params": [
+            {
+              "index.html": {
+                "CacheControl": "no-store, no-cache"
+              }
+            },
+            {
+              "*.js": {
+                "CacheControl": "public, max-age=31536000"
+              }
+            },
+            {
+              "*.css": {
+                "CacheControl": "public, max-age=31536000"
+              }
+            },
+            {
+              "assets/**": {
+                "CacheControl": "public, max-age=31536000"
+              }
+            }
+          ]
+        }
+      ],
+      "appDomainEn": {
+        "prod": "backtome-admin.betheltech.io",
+        "other": "backtome-admin-dev.betheltech.io"
+      },
+      "appDomainEs": {
+        "prod": "vuelveami-admin.betheltech.io",
+        "other": "vuelveami-admin-dev.betheltech.io"
+      }
+    },
+    "plugins": [
+      "serverless-s3-sync"
+    ],
+    "pluginsData": {},
+    "functions": {},
+    "resources": {
+      "Resources": {
+        "WebsiteBucket": {
+          "Type": "AWS::S3::Bucket",
+          "Properties": {
+            "BucketName": "backtome-admin-front-dev",
+            "PublicAccessBlockConfiguration": {
+              "BlockPublicAcls": false,
+              "BlockPublicPolicy": false,
+              "IgnorePublicAcls": false,
+              "RestrictPublicBuckets": false
+            },
+            "WebsiteConfiguration": {
+              "IndexDocument": "index.html",
+              "ErrorDocument": "index.html"
+            }
+          }
+        },
+        "WebsiteBucketPolicy": {
+          "Type": "AWS::S3::BucketPolicy",
+          "Properties": {
+            "Bucket": {
+              "Ref": "WebsiteBucket"
+            },
+            "PolicyDocument": {
+              "Statement": [
+                {
+                  "Sid": "PublicReadGetObject",
+                  "Effect": "Allow",
+                  "Principal": {
+                    "CanonicalUser": {
+                      "Fn::GetAtt": [
+                        "CloudFrontOriginAccessIdentity",
+                        "S3CanonicalUserId"
+                      ]
+                    }
+                  },
+                  "Action": [
+                    "s3:GetObject"
+                  ],
+                  "Resource": "arn:aws:s3:::backtome-admin-front-dev/*"
+                }
+              ]
+            }
+          }
+        },
+        "CloudFrontOriginAccessIdentity": {
+          "Type": "AWS::CloudFront::CloudFrontOriginAccessIdentity",
+          "Properties": {
+            "CloudFrontOriginAccessIdentityConfig": {
+              "Comment": "OAI for backtome-admin-front"
+            }
+          }
+        },
+        "CloudFrontDistribution": {
+          "Type": "AWS::CloudFront::Distribution",
+          "Properties": {
+            "DistributionConfig": {
+              "Aliases": [
+                "backtome-admin-dev.betheltech.io",
+                "vuelveami-admin-dev.betheltech.io"
+              ],
+              "Origins": [
+                {
+                  "DomainName": {
+                    "Fn::GetAtt": [
+                      "WebsiteBucket",
+                      "DomainName"
+                    ]
+                  },
+                  "Id": "S3Origin",
+                  "S3OriginConfig": {
+                    "OriginAccessIdentity": {
+                      "Fn::Sub": "origin-access-identity/cloudfront/${CloudFrontOriginAccessIdentity}"
+                    }
+                  }
+                }
+              ],
+              "Enabled": true,
+              "DefaultRootObject": "index.html",
+              "CustomErrorResponses": [
+                {
+                  "ErrorCode": 403,
+                  "ResponseCode": 200,
+                  "ResponsePagePath": "/index.html"
+                },
+                {
+                  "ErrorCode": 404,
+                  "ResponseCode": 200,
+                  "ResponsePagePath": "/index.html"
+                }
+              ],
+              "DefaultCacheBehavior": {
+                "TargetOriginId": "S3Origin",
+                "ViewerProtocolPolicy": "redirect-to-https",
+                "ForwardedValues": {
+                  "QueryString": false,
+                  "Cookies": {
+                    "Forward": "none"
+                  }
+                }
+              },
+              "ViewerCertificate": {
+                "AcmCertificateArn": {
+                  "Fn::ImportValue": "betheltech-infrastructure-dev-CertificateArn"
+                },
+                "SslSupportMethod": "sni-only",
+                "MinimumProtocolVersion": "TLSv1.2_2021"
+              }
+            }
+          }
+        },
+        "DnsRecord": {
+          "Type": "AWS::Route53::RecordSet",
+          "Properties": {
+            "Comment": "DNS Record for Admin Frontend EN",
+            "AliasTarget": {
+              "DNSName": {
+                "Fn::GetAtt": [
+                  "CloudFrontDistribution",
+                  "DomainName"
+                ]
+              },
+              "HostedZoneId": "Z2FDTNDATAQYW2"
+            },
+            "HostedZoneId": {
+              "Fn::ImportValue": "betheltech-infrastructure-dev-HostedZoneId"
+            },
+            "Name": "backtome-admin-dev.betheltech.io",
+            "Type": "A"
+          }
+        },
+        "DnsRecordEs": {
+          "Type": "AWS::Route53::RecordSet",
+          "Properties": {
+            "Comment": "DNS Record for Admin Frontend ES",
+            "AliasTarget": {
+              "DNSName": {
+                "Fn::GetAtt": [
+                  "CloudFrontDistribution",
+                  "DomainName"
+                ]
+              },
+              "HostedZoneId": "Z2FDTNDATAQYW2"
+            },
+            "HostedZoneId": {
+              "Fn::ImportValue": "betheltech-infrastructure-dev-HostedZoneId"
+            },
+            "Name": "vuelveami-admin-dev.betheltech.io",
+            "Type": "A"
+          }
+        }
+      },
+      "Outputs": {
+        "WebsiteURL": {
+          "Value": {
+            "Fn::GetAtt": [
+              "WebsiteBucket",
+              "WebsiteURL"
+            ]
+          }
+        },
+        "CloudFrontURL": {
+          "Value": {
+            "Fn::GetAtt": [
+              "CloudFrontDistribution",
+              "DomainName"
+            ]
+          }
+        },
+        "CloudFrontDistributionId": {
+          "Value": {
+            "Ref": "CloudFrontDistribution"
+          }
+        }
+      }
+    },
+    "configValidationMode": "warn",
+    "serviceFilename": "serverless.yml",
+    "initialServerlessConfig": {
+      "service": "backtome-admin-front",
+      "frameworkVersion": "3",
+      "provider": {
+        "$ref": "$[\"service\"][\"provider\"]"
+      },
+      "plugins": {
+        "$ref": "$[\"service\"][\"plugins\"]"
+      },
+      "custom": {
+        "$ref": "$[\"service\"][\"custom\"]"
+      },
+      "resources": {
+        "$ref": "$[\"service\"][\"resources\"]"
+      }
+    },
+    "layers": {},
+    "isDashboardMonitoringPreconfigured": false
+  },
+  "package": {
+    "artifactDirectoryName": "serverless/backtome-admin-front/dev/1781682732028-2026-06-17T07:52:12.028Z",
+    "artifact": ""
+  }
+}

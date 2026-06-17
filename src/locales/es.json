@@ -1,0 +1,17 @@
+{
+  "dashboard": {
+    "title": "Vuelve a mi",
+    "subtitle": "Panel de Moderación",
+    "stats": {
+      "active_alerts": "Alertas Activas",
+      "total_sightings": "Avistamientos",
+      "resolved_cases": "Casos Resueltos"
+    },
+    "map": {
+      "title": "Mapa de Actividad"
+    },
+    "recent_activity": {
+      "title": "Actividad Reciente"
+    }
+  }
+}

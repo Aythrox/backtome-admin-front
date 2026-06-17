@@ -1,0 +1,17 @@
+{
+  "dashboard": {
+    "title": "Back to me",
+    "subtitle": "Moderation Dashboard",
+    "stats": {
+      "active_alerts": "Active Alerts",
+      "total_sightings": "Total Sightings",
+      "resolved_cases": "Resolved Cases"
+    },
+    "map": {
+      "title": "Activity Map"
+    },
+    "recent_activity": {
+      "title": "Recent Activity"
+    }
+  }
+}

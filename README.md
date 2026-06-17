@@ -1,16 +1,42 @@
-# React + Vite
+# Backtome Admin Panel
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This repository contains the Moderation Dashboard frontend for **Backtome**, built with React, Vite, and Tailwind CSS v4.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Dark Mode First**: Implements a curated palette using deep navy, electric blue, and slate.
+- **Vite Setup**: Extremely fast local dev server and optimized production builds.
+- **Tailwind v4 CSS**: Modern zero-config utility classes.
 
-## React Compiler
+## Prerequisites
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Node.js** (v18 or v20 recommended)
 
-## Expanding the ESLint configuration
+## Installation & Setup
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+1. **Install Dependencies**
+   Navigate to this directory and install the Node modules.
+   ```bash
+   npm install
+   ```
+
+2. **Start the Development Server**
+   ```bash
+   npm run dev
+   ```
+   The dashboard will automatically open (typically on `http://localhost:5173`).
+
+3. **Build for Production**
+   When you're ready to deploy to a static host (like AWS S3/CloudFront, Vercel, or Netlify):
+   ```bash
+   npm run build
+   ```
+   The compiled assets will be placed in the `dist/` directory.
+
+## Environment Variables
+
+When connecting this frontend to the API Gateway deployed via Serverless, you will need to map the endpoints in your `.env` file (e.g., `.env.development` and `.env.production`).
+
+```env
+VITE_API_BASE_URL=https://<your-api-gateway-id>.execute-api.us-east-1.amazonaws.com/
+```
